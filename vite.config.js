@@ -11,6 +11,8 @@ export default defineConfig({
   },
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
+  // The app is served from the same computer, so one larger file is fine.
+  build: { chunkSizeWarningLimit: 800 },
   server: { port: 5173, strictPort: true },
   test: {
     environment: 'jsdom',
