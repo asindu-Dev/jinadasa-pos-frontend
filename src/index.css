@@ -130,4 +130,21 @@
   body {
     background: white;
   }
+  /* Report tables print in full: smaller, and never cut off by their card. */
+  [data-slot="card"],
+  [data-slot="table-container"] {
+    overflow: visible;
+  }
+  [data-slot="table"] {
+    font-size: 8.5pt;
+  }
+  [data-slot="table-row"] {
+    height: auto;
+    break-inside: avoid;
+  }
+  [data-slot="table-head"],
+  [data-slot="table-cell"] {
+    height: auto;
+    padding: 1.2mm 1.5mm;
+  }
 }
