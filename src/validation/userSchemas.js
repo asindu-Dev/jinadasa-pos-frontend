@@ -1,0 +1,29 @@
+import * as yup from 'yup'
+import { number, optionalText, text } from './common'
+
+export const loginSchema = yup.object({
+  username: yup.string().trim().required('Enter your username'),
+  password: yup.string().required('Enter your password'),
+})
+
+const password = yup.string().min(8, 'Use 8 to 64 characters').max(64, 'Use 8 to 64 characters')
+
+export const newUserSchema = yup.object({
+  username: text('a username', 50),
+  password: password.required('Enter a password'),
+  role: yup.string().required(),
+})
+
+export const editUserSchema = yup.object({
+  role: yup.string().required(),
+  active: yup.boolean().required(),
+  password: password.transform((v) => (v === '' ? undefined : v)),
+})
+
+export const settingsSchema = yup.object({
+  hotelName: text('the hotel name', 100),
+  address: optionalText(255),
+  phone: optionalText(50),
+  footerMessage: optionalText(255),
+  cashierDiscountLimit: number('the limit').min(0, 'Use 0 to 100').max(100, 'Use 0 to 100'),
+})
