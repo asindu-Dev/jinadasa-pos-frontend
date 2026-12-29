@@ -8,7 +8,7 @@ React frontend for the Jinadasa Hotel point-of-sale system, used by cashiers and
 
 Before implementing a feature, read `../docs/spec.md` for behaviour (requirement codes such as ORD-7) and `../docs/architecture.md` section 4 for frontend structure. Where they differ, `architecture.md` takes priority. The docs are outside this repository, so they are missing if only this project was cloned.
 
-**Current state (2026-12-29):** still the Vite starter template. The structure and libraries below are the agreed design, and most are not installed yet.
+**Current state (2026-12-29):** all features in the spec are implemented.
 
 ## Commands
 
@@ -16,9 +16,11 @@ Before implementing a feature, read `../docs/spec.md` for behaviour (requirement
 npm run dev       # http://localhost:5173
 npm run build
 npm run lint
+npm test                              # Vitest, once
+npx vitest run src/lib/cart.test.js   # one test file
 ```
 
-No test runner is installed yet; Vitest with Testing Library is planned.
+The app needs the backend on port 8080. See its README for the setup.
 
 ## Git workflow
 
