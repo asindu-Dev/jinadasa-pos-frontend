@@ -8,7 +8,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <AppRoutes />
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors duration={2500} />
       </AuthProvider>
     </BrowserRouter>
   )
