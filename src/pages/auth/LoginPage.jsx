@@ -28,6 +28,7 @@ export default function LoginPage() {
             schema={loginSchema}
             onSubmit={signIn}
             submitLabel="Sign in"
+            wideSubmit
           >
             <FormField name="username" label="Username" autoComplete="username" autoFocus />
             <FormField name="password" label="Password" type="password" autoComplete="current-password" />

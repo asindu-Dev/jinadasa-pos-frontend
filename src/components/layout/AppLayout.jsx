@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { CartProvider } from '@/context/CartContext'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
@@ -6,7 +7,10 @@ export function AppLayout() {
     <div className="flex min-h-screen print:block">
       <Sidebar />
       <main className="min-w-0 flex-1">
-        <Outlet />
+        {/* Signing out removes the layout, so the next user starts with an empty order. */}
+        <CartProvider>
+          <Outlet />
+        </CartProvider>
       </main>
     </div>
   )
