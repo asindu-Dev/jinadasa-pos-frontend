@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 React frontend for the Jinadasa Hotel point-of-sale system, used by cashiers and the owner on one counter computer without internet. The Spring Boot backend is a separate Git repository in `../jinadasa_pos/`.
 
-Before implementing a feature, read `../docs/spec.md` for behaviour (requirement codes such as ORD-7) and `../docs/architecture.md` section 4 for frontend structure. Where they differ, `architecture.md` takes priority. The docs are outside this repository, so they are missing if only this project was cloned.
+Before implementing a feature, read `../jinadasa_pos/docs/spec.md` for behaviour (requirement codes such as ORD-7) and `../jinadasa_pos/docs/architecture.md` section 4 for frontend structure. Where they differ, `architecture.md` takes priority. The docs are in the backend repository, so they are missing if only this project was cloned.
 
 **Current state (2026-12-29):** all features in the spec are implemented.
 
