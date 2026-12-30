@@ -3,16 +3,15 @@ import { useMemo, useState } from 'react'
 import { SearchBox } from '@/components/common/SearchBox'
 import { EmptyState } from '@/components/common/States'
 import { ItemPhoto } from '@/components/menu/ItemPhoto'
-import { forSale, isChosenInOrder, lowestPrice } from '@/lib/cart'
+import { forSale, isChosenInOrder } from '@/lib/cart'
 import { formatMoney } from '@/lib/format'
+import { priceLabel } from '@/lib/menu'
 import { cn } from '@/lib/utils'
 
 /** The buttons of a dish. A dish whose variant is chosen in the order has only one. */
 function choices(item) {
   if (!isChosenInOrder(item)) return item.variants.map((v) => ({ key: v.id, name: v.name, price: formatMoney(v.price), variant: v }))
-  const price = lowestPrice(item.variants)
-  const same = item.variants.every((v) => v.price === price)
-  return [{ key: 'add', name: 'Add', price: (same ? '' : 'From ') + formatMoney(price) }]
+  return [{ key: 'add', name: 'Add', price: priceLabel(item.variants) }]
 }
 
 /** Dishes with their variants. One tap on a variant adds it to the order. */
