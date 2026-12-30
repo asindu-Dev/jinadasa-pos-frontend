@@ -1,9 +1,10 @@
 import { Check, CirclePlus, ShoppingCart, Soup, Tag, UserRound, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MoneyText } from '@/components/common/MoneyText'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { EmptyState } from '@/components/common/States'
 import { Stepper } from '@/components/common/Stepper'
+import { ItemPhoto } from '@/components/menu/ItemPhoto'
 import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/hooks/useCart'
@@ -21,6 +22,12 @@ export function OrderCart({ onPay }) {
   const [dialog, setDialog] = useState(null)
   const totals = cartTotals(cart)
   const waiting = unchosenLines(cart.lines)
+  const lastLine = useRef(null)
+  const last = cart.lines.at(-1)
+  // Photos make the lines tall, so a new or changed last line is brought into view.
+  useEffect(() => {
+    lastLine.current?.scrollIntoView({ block: 'nearest' })
+  }, [last?.key, last?.variantId])
   const close = () => setDialog(null)
   const set = (values) => {
     change({ type: 'set', values })
@@ -52,9 +59,10 @@ export function OrderCart({ onPay }) {
           <ul className="divide-y">
             {cart.lines.map((l) => {
               const name = dishName(l)
+              const photo = l.choices.find((v) => v.id === l.variantId && v.imageVersion)
               const FullIcon = l.fullPortion ? Check : Soup
               return (
-                <li key={l.key} className="grid gap-2 p-3">
+                <li key={l.key} ref={l === last ? lastLine : null} className="grid gap-2 p-3">
                   <div className="flex justify-between gap-3">
                     <span className="font-semibold">{name}</span>
                     <MoneyText value={lineAmount(l)} className="font-semibold" />
@@ -94,6 +102,7 @@ export function OrderCart({ onPay }) {
                       )}
                     </div>
                   </div>
+                  {photo && <ItemPhoto kind="variants" item={photo} className="rounded-lg border" />}
                 </li>
               )
             })}

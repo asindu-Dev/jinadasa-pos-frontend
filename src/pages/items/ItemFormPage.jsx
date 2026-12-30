@@ -112,7 +112,7 @@ function ItemForm({ id }) {
                     </CardContent>
                   </Card>
 
-                  {item && <PhotoCard item={item} />}
+                  {item && <PhotoCard item={item} showVariants={values.chooseInOrder} />}
 
                   <Card>
                     <CardHeader>
