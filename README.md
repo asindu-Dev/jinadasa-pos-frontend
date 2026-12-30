@@ -1,16 +1,23 @@
-# React + Vite
+# Jinadasa Hotel POS: frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React app for the Jinadasa Hotel point-of-sale system: orders and bills, customers, menu and recipes, stock, and reports. The Spring Boot backend is a separate project in `../jinadasa_pos/`, and its README explains the database, production installation and backups.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You need Node.js 22 or later. Start the backend first, then:
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open http://localhost:5173 and sign in with the owner account from the backend's `local.properties`.
 
-## Expanding the ESLint configuration
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm test` | Tests |
+| `npm run lint` | Code checks |
+| `npm run build` | Production build in `dist` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+For production, the backend's `scripts/build-production.ps1` builds this app and packs it into one file.
