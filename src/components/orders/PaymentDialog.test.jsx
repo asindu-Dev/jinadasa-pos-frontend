@@ -9,7 +9,7 @@ import { PaymentDialog } from './PaymentDialog'
 vi.mock('@/api/ordersApi')
 
 const cart = {
-  lines: [{ key: 'a', variantId: 11, unitPrice: 900, quantity: 2, extras: [] }],
+  lines: [{ key: 'a', variantId: 11, unitPrice: 900, quantity: 2, fullPortion: false, extras: [] }],
   orderType: 'DINE_IN',
   customer: null,
   discount: null,

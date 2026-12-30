@@ -10,6 +10,7 @@ import { PeriodPicker } from '@/components/reports/PeriodPicker'
 import { ReportPage } from '@/components/reports/ReportPage'
 import { useApi } from '@/hooks/useApi'
 import { useReportPeriod } from '@/hooks/useReportPeriod'
+import { dishName } from '@/lib/cart'
 import { formatPeriod } from '@/lib/dates'
 import { formatNumber, formatPercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -19,7 +20,7 @@ const dishColumns = [
     header: 'Dish',
     cell: (d) => (
       <span className="flex items-center gap-2 font-medium">
-        {d.itemName} - {d.variantName}
+        {dishName(d)}
         {d.soldWithoutRecipe && <StatusBadge tone="warning">No recipe</StatusBadge>}
       </span>
     ),
@@ -49,7 +50,7 @@ export default function DishReportPage() {
             <h2 className="text-lg font-medium">{formatPeriod(data, value.period)}</h2>
             <DataTable
               rows={data.dishes}
-              rowKey={(d) => d.variantId}
+              rowKey={(d) => `${d.variantId}-${d.fullPortion}`}
               columns={dishColumns}
               empty={<EmptyState icon={ChartColumn} title="No sales in this period" description="Choose another date or period." />}
             />

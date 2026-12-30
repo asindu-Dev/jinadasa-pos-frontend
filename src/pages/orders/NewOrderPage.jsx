@@ -34,7 +34,8 @@ export default function NewOrderPage() {
     setPaying(false)
     toast.warning(message, { duration: 8000 })
     try {
-      change({ type: 'refresh', items: await listItems() })
+      const { items, settings } = await loadPage()
+      change({ type: 'refresh', items, fullPortionPrice: settings.fullPortionPrice })
     } catch (e) {
       toast.error(e.message)
     }
@@ -46,7 +47,12 @@ export default function NewOrderPage() {
       <section className="min-w-0 flex-1 overflow-y-auto p-4" aria-label="Dishes">
         <h1 className="sr-only">New order</h1>
         <AsyncContent result={page}>
-          {({ items }) => <ItemGrid items={items} onAdd={(item, variant) => change({ type: 'add', item, variant })} />}
+          {({ items, settings }) => (
+            <ItemGrid
+              items={items}
+              onAdd={(item, variant) => change({ type: 'add', item, variant, fullPortionPrice: settings.fullPortionPrice })}
+            />
+          )}
         </AsyncContent>
       </section>
       <OrderCart onPay={() => page.data && setPaying(true)} />
