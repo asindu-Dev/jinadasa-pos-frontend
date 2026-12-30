@@ -4,11 +4,12 @@ export const listItems = () => client.get('/items')
 export const getItem = (id) => client.get(`/items/${id}`)
 export const saveItem = ({ id, ...item }) => (id ? client.put(`/items/${id}`, item) : client.post('/items', item))
 
-/** Photos. kind is "items" or "variants" */
-export const getPhoto = (kind, id) => client.get(`/${kind}/${id}/image`, { responseType: 'blob' })
+/** Photos. kind is "items", "variants" or "settings". The settings have one photo, of the hotel, without an id. */
+const photoPath = (kind, id) => (kind === 'settings' ? '/settings/image' : `/${kind}/${id}/image`)
+export const getPhoto = (kind, id) => client.get(photoPath(kind, id), { responseType: 'blob' })
 export const savePhoto = (kind, id, photo) =>
-  client.put(`/${kind}/${id}/image`, photo, { headers: { 'Content-Type': 'application/octet-stream' } })
-export const deletePhoto = (kind, id) => client.delete(`/${kind}/${id}/image`)
+  client.put(photoPath(kind, id), photo, { headers: { 'Content-Type': 'application/octet-stream' } })
+export const deletePhoto = (kind, id) => client.delete(photoPath(kind, id))
 
 export const listCategories = () => client.get('/categories')
 export const saveCategory = ({ id, name, active }) =>

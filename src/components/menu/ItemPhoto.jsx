@@ -2,7 +2,7 @@ import { UtensilsCrossed } from 'lucide-react'
 import { usePhoto } from '@/hooks/usePhoto'
 import { cn } from '@/lib/utils'
 
-/** The photo of a dish, or of a variant with kind "variants", in the 8:5 shape it was cropped to, or an icon when there is none. The name is always beside it, so the photo needs no text. */
+/** The photo of a dish, or of a variant with kind "variants", or of the hotel with kind "settings", in the 8:5 shape it was cropped to, or an icon when there is none. The name is always beside it, so the photo needs no text. */
 export function ItemPhoto({ item, kind = 'items', className }) {
   const url = usePhoto(kind, item.id, item.imageVersion)
   return (

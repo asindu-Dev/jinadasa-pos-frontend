@@ -25,6 +25,15 @@ export const settingsSchema = yup.object({
   address: optionalText(255),
   phone: optionalText(50),
   footerMessage: optionalText(255),
+  openingHours: optionalText(100),
+  foundedYear: yup
+    .number()
+    .transform((value, original) => (String(original ?? '').trim() === '' ? null : value))
+    .nullable()
+    .typeError('Enter a year, such as 2000')
+    .integer('Enter a year, such as 2000')
+    .min(1800, 'Enter a year after 1800')
+    .max(new Date().getFullYear(), 'The year cannot be in the future'),
   cashierDiscountLimit: number('the limit').min(0, 'Use 0 to 100').max(100, 'Use 0 to 100'),
   fullPortionPrice: notNegative('the price'),
   fullPortionRecipePercent: number('a percentage').min(100, 'Use 100 to 500').max(500, 'Use 100 to 500'),
