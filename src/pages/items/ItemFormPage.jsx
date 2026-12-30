@@ -13,6 +13,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { SwitchField } from '@/components/common/SwitchField'
 import { RecipeEditor } from '@/components/inventory/RecipeEditor'
 import { Page } from '@/components/layout/AppLayout'
+import { PhotoCard } from '@/components/menu/PhotoCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useApi } from '@/hooks/useApi'
@@ -76,7 +77,7 @@ function ItemForm({ id }) {
                   toast.success('Item saved')
                   navigate('/items')
                 } else {
-                  toast.success('Item saved. Now add a recipe for each variant.')
+                  toast.success('Item saved. Now add a photo, and a recipe for each variant.')
                   navigate(`/items/${saved.id}`, { replace: true })
                 }
               }}
@@ -100,6 +101,8 @@ function ItemForm({ id }) {
                       </div>
                     </CardContent>
                   </Card>
+
+                  {item && <PhotoCard item={item} />}
 
                   <Card>
                     <CardHeader>
