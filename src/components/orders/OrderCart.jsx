@@ -7,18 +7,20 @@ import { Stepper } from '@/components/common/Stepper'
 import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/hooks/useCart'
-import { cartTotals, dishName, lineAmount } from '@/lib/cart'
+import { cartTotals, dishName, lineAmount, unchosenLines } from '@/lib/cart'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { DiscountDialog } from './DiscountDialog'
 import { ExtrasPicker } from './ExtrasPicker'
 import { orderTypes } from './orderLabels'
+import { VariantPicker } from './VariantPicker'
 
 /** The current order. The total and Pay button always stay visible. */
 export function OrderCart({ onPay }) {
   const { cart, change } = useCart()
   const [dialog, setDialog] = useState(null)
   const totals = cartTotals(cart)
+  const waiting = unchosenLines(cart.lines)
   const close = () => setDialog(null)
   const set = (values) => {
     change({ type: 'set', values })
@@ -57,6 +59,9 @@ export function OrderCart({ onPay }) {
                     <span className="font-semibold">{name}</span>
                     <MoneyText value={lineAmount(l)} className="font-semibold" />
                   </div>
+                  {l.choices.length > 0 && (
+                    <VariantPicker line={l} onChoose={(variant) => change({ type: 'variant', key: l.key, variant })} />
+                  )}
                   {l.extras.map((e) => (
                     <p key={e.id} className="text-sm text-muted-foreground">
                       + {e.name} x {e.quantity} each
@@ -122,11 +127,16 @@ export function OrderCart({ onPay }) {
             The discount is more than the subtotal. Change it to continue.
           </p>
         )}
+        {waiting.length > 0 && (
+          <p role="status" className="text-sm font-medium text-destructive">
+            Choose the type of {[...new Set(waiting.map((l) => l.itemName))].join(', ')} to continue.
+          </p>
+        )}
         <div className="flex items-baseline justify-between">
           <span className="text-lg font-semibold">Total</span>
           <MoneyText value={totals.total} className="text-3xl font-bold" />
         </div>
-        <Button className="h-14 text-lg" disabled={cart.lines.length === 0 || totals.discountTooLarge} onClick={onPay}>
+        <Button className="h-14 text-lg" disabled={cart.lines.length === 0 || waiting.length > 0 || totals.discountTooLarge} onClick={onPay}>
           Pay
         </Button>
       </div>

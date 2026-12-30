@@ -35,15 +35,20 @@ export function cartReducer(cart, action) {
 function change(cart, action) {
   switch (action.type) {
     case 'add': {
-      const { item, variant, fullPortionPrice } = action
-      const same = cart.lines.find((l) => l.variantId === variant.id && l.extras.length === 0 && !l.fullPortion)
+      const { item, fullPortionPrice } = action
+      const choices = choicesOf(item)
+      // Without a variant, the cashier still has to choose one on the line.
+      const variant = action.variant ?? unchosen(choices)
+      const same = cart.lines.find((l) => l.itemId === item.id && l.variantId === variant.id && isPlain(l))
       if (same) return setLine(cart, same.key, { quantity: Math.min(same.quantity + 1, 999) })
       const line = {
         key: action.requestKey,
+        itemId: item.id,
         variantId: variant.id,
         itemName: item.name,
         variantName: variant.name,
         unitPrice: variant.price,
+        choices,
         quantity: 1,
         canBeFull: item.fullPortion,
         fullPortion: false,
@@ -57,6 +62,8 @@ function change(cart, action) {
       return action.quantity < 1
         ? { ...cart, lines: cart.lines.filter((l) => l.key !== action.key) }
         : setLine(cart, action.key, { quantity: Math.min(action.quantity, 999) })
+    case 'variant':
+      return chooseVariant(cart, action)
     case 'extras':
       return setLine(cart, action.key, { extras: action.extras })
     case 'portion':
@@ -77,11 +84,37 @@ const setLine = (cart, key, values) => ({
   lines: cart.lines.map((l) => (l.key === key ? { ...l, ...values } : l)),
 })
 
+/** Whether the menu shows the item once and the cashier chooses the variant on the order line. */
+export const isChosenInOrder = (item) => item.chooseInOrder && item.variants.length > 1
+
+export const lowestPrice = (variants) => Math.min(...variants.map((v) => v.price))
+
+/** Lines whose variant still has to be chosen. The order cannot be paid before that. */
+export const unchosenLines = (lines) => lines.filter((l) => l.variantId === null)
+
+const isPlain = (line) => line.extras.length === 0 && !line.fullPortion
+const choicesOf = (item) => (isChosenInOrder(item) ? item.variants : [])
+const unchosen = (choices) => ({ id: null, name: null, price: lowestPrice(choices) })
+
+/** Sets the variant of a line. A plain line joins another plain line of the same variant. */
+function chooseVariant(cart, { key, variant }) {
+  const line = cart.lines.find((l) => l.key === key)
+  if (line.variantId === variant.id) return cart
+  const same = isPlain(line) && cart.lines.find((l) => l.variantId === variant.id && isPlain(l))
+  if (same && same.quantity + line.quantity <= 999) {
+    const joined = setLine(cart, same.key, { quantity: same.quantity + line.quantity })
+    return { ...joined, lines: joined.lines.filter((l) => l.key !== key) }
+  }
+  return setLine(cart, key, { variantId: variant.id, variantName: variant.name, unitPrice: variant.price })
+}
+
 /** Applies current prices, and removes dishes, extras and full portions that are no longer for sale. */
 function refreshLine(line, { items, fullPortionPrice }) {
-  const item = forSale(items).find((i) => i.variants.some((v) => v.id === line.variantId))
+  const item = forSale(items).find((i) => i.id === line.itemId)
   if (!item) return []
-  const variant = item.variants.find((v) => v.id === line.variantId)
+  const choices = choicesOf(item)
+  const variant = line.variantId === null && choices.length ? unchosen(choices) : item.variants.find((v) => v.id === line.variantId)
+  if (!variant) return []
   const availableExtras = item.extras.filter((e) => e.active)
   const extras = line.extras.flatMap((e) => {
     const current = availableExtras.find((x) => x.id === e.id)
@@ -93,6 +126,7 @@ function refreshLine(line, { items, fullPortionPrice }) {
       itemName: item.name,
       variantName: variant.name,
       unitPrice: variant.price,
+      choices,
       canBeFull: item.fullPortion,
       fullPortion: line.fullPortion && item.fullPortion,
       fullPortionPrice,
@@ -120,4 +154,4 @@ export const requestLines = (lines) =>
 
 /** "Regular" is the name of the only variant of an item without choices, so it is not worth showing. */
 export const dishName = ({ itemName, variantName, fullPortion }) =>
-  (variantName === 'Regular' ? itemName : `${itemName} - ${variantName}`) + (fullPortion ? ' (Full)' : '')
+  (!variantName || variantName === 'Regular' ? itemName : `${itemName} - ${variantName}`) + (fullPortion ? ' (Full)' : '')

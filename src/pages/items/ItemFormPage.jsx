@@ -65,10 +65,19 @@ function ItemForm({ id }) {
                       categoryId: String(item.category.id),
                       active: item.active,
                       fullPortion: item.fullPortion,
+                      chooseInOrder: item.chooseInOrder,
                       variants: item.variants.map((v) => ({ id: v.id, name: v.name, price: String(v.price), active: v.active })),
                       extraIds,
                     }
-                  : { name: '', categoryId: '', active: true, fullPortion: true, variants: [{ ...newVariant, name: 'Regular' }], extraIds }
+                  : {
+                      name: '',
+                      categoryId: '',
+                      active: true,
+                      fullPortion: true,
+                      chooseInOrder: false,
+                      variants: [{ ...newVariant, name: 'Regular' }],
+                      extraIds,
+                    }
               }
               schema={itemSchema}
               submitLabel="Save item"
@@ -99,6 +108,7 @@ function ItemForm({ id }) {
                       />
                       <SwitchField name="active" label="Show on the order screen" />
                       <SwitchField name="fullPortion" label="Can be ordered as a full portion" />
+                      <SwitchField name="chooseInOrder" label="Show once on the menu and choose the variant in the order" />
                     </CardContent>
                   </Card>
 
