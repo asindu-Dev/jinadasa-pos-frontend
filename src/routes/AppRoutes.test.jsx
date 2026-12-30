@@ -4,10 +4,14 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import * as authApi from '@/api/authApi'
 import { ApiError, saveToken } from '@/api/axiosClient'
+import * as itemsApi from '@/api/itemsApi'
+import * as settingsApi from '@/api/settingsApi'
 import { AuthProvider } from '@/context/AuthContext'
 import { AppRoutes } from './AppRoutes'
 
 vi.mock('@/api/authApi')
+vi.mock('@/api/itemsApi')
+vi.mock('@/api/settingsApi')
 
 const open = (path) =>
   render(
@@ -30,6 +34,20 @@ it('does not let a cashier open owner pages', async () => {
   authApi.getCurrentUser.mockResolvedValue({ id: 2, username: 'nimal', role: 'CASHIER' })
   open('/settings/users')
   expect(await screen.findByText('Only the owner can open this page')).toBeInTheDocument()
+})
+
+it('introduces the hotel to a cashier from the logo', async () => {
+  saveToken('t')
+  authApi.getCurrentUser.mockResolvedValue({ id: 2, username: 'nimal', role: 'CASHIER' })
+  settingsApi.getSettings.mockResolvedValue({ hotelName: 'Test Hotel', address: 'Kandy', phone: '', footerMessage: '' })
+  itemsApi.listItems.mockResolvedValue([])
+  open('/settings')
+  await userEvent.click(await screen.findByRole('link', { name: 'About the hotel' }))
+  expect(await screen.findByRole('heading', { name: 'Test Hotel' })).toBeInTheDocument()
+  expect(screen.getByText('Kandy')).toBeInTheDocument()
+  // Empty details are left out, and only the owner can edit them.
+  expect(screen.queryByText('Call us')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Edit details' })).not.toBeInTheDocument()
 })
 
 it('checks the login form before sending it', async () => {

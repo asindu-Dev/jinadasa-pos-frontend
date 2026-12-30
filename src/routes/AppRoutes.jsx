@@ -20,6 +20,7 @@ import LowStockPage from '@/pages/reports/LowStockPage'
 import RevenueReportPage from '@/pages/reports/RevenueReportPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import UsersPage from '@/pages/settings/UsersPage'
+import WelcomePage from '@/pages/welcome/WelcomePage'
 import { OwnerRoute, ProtectedRoute } from './ProtectedRoute'
 
 /** The owner starts with today's figures and a cashier with a new order. */
@@ -35,6 +36,7 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<StartPage />} />
+          <Route path="welcome" element={<WelcomePage />} />
           <Route path="orders/new" element={<NewOrderPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/:id" element={<OrderDetailsPage />} />
