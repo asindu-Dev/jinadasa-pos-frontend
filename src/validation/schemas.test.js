@@ -9,7 +9,7 @@ const errorsOf = (schema, value) =>
   )
 
 it('requires a price above zero for each variant', async () => {
-  const item = { name: 'Kottu', categoryId: '1', active: true, extraIds: [] }
+  const item = { name: 'Kottu', categoryId: '1', active: true, fullPortion: false, extraIds: [] }
   expect(await errorsOf(itemSchema, { ...item, variants: [{ name: 'Egg', price: '', active: true }] })).toEqual(['variants[0].price'])
   expect(await errorsOf(itemSchema, { ...item, variants: [{ name: 'Egg', price: '0', active: true }] })).toEqual(['variants[0].price'])
   expect(await errorsOf(itemSchema, { ...item, variants: [{ name: 'Egg', price: '700.50', active: true }] })).toEqual([])

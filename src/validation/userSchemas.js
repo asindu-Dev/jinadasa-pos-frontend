@@ -1,5 +1,5 @@
 import * as yup from 'yup'
-import { number, optionalText, text } from './common'
+import { notNegative, number, optionalText, text } from './common'
 
 export const loginSchema = yup.object({
   username: yup.string().trim().required('Enter your username'),
@@ -26,4 +26,6 @@ export const settingsSchema = yup.object({
   phone: optionalText(50),
   footerMessage: optionalText(255),
   cashierDiscountLimit: number('the limit').min(0, 'Use 0 to 100').max(100, 'Use 0 to 100'),
+  fullPortionPrice: notNegative('the price'),
+  fullPortionRecipePercent: number('a percentage').min(100, 'Use 100 to 500').max(500, 'Use 100 to 500'),
 })

@@ -1,4 +1,4 @@
-import { CirclePlus, ShoppingCart, Tag, UserRound, X } from 'lucide-react'
+import { Check, CirclePlus, ShoppingCart, Soup, Tag, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { MoneyText } from '@/components/common/MoneyText'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
@@ -8,7 +8,8 @@ import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/hooks/useCart'
 import { cartTotals, dishName, lineAmount } from '@/lib/cart'
-import { formatNumber } from '@/lib/format'
+import { formatMoney, formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { DiscountDialog } from './DiscountDialog'
 import { ExtrasPicker } from './ExtrasPicker'
 import { orderTypes } from './orderLabels'
@@ -48,7 +49,8 @@ export function OrderCart({ onPay }) {
         ) : (
           <ul className="divide-y">
             {cart.lines.map((l) => {
-              const name = dishName(l.itemName, l.variantName)
+              const name = dishName(l)
+              const FullIcon = l.fullPortion ? Check : Soup
               return (
                 <li key={l.key} className="grid gap-2 p-3">
                   <div className="flex justify-between gap-3">
@@ -60,13 +62,32 @@ export function OrderCart({ onPay }) {
                       + {e.name} x {e.quantity} each
                     </p>
                   ))}
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between">
                     <Stepper value={l.quantity} label={name} max={999} onChange={(quantity) => change({ type: 'quantity', key: l.key, quantity })} />
-                    {l.availableExtras.length > 0 && (
-                      <Button variant="ghost" className="h-11" onClick={() => setDialog(l)} aria-label={`Extras for ${name}`}>
-                        <CirclePlus /> Extras
-                      </Button>
-                    )}
+                    <div className="grid justify-items-stretch gap-1.5">
+                      {l.availableExtras.length > 0 && (
+                        <Button
+                          variant="ghost"
+                          className="h-11 justify-start"
+                          onClick={() => setDialog(l)}
+                          aria-label={`Extras for ${name}`}
+                        >
+                          <CirclePlus /> Extras
+                        </Button>
+                      )}
+                      {l.canBeFull && (
+                        <Button
+                          variant="outline"
+                          className={cn('h-11 justify-start', l.fullPortion && 'border-primary bg-accent text-accent-foreground hover:bg-accent')}
+                          aria-pressed={l.fullPortion}
+                          aria-label={`Full portion of ${dishName({ ...l, fullPortion: false })}, ${formatMoney(l.fullPortionPrice)} more`}
+                          onClick={() => change({ type: 'portion', key: l.key, fullPortion: !l.fullPortion })}
+                        >
+                          <FullIcon /> Full
+                          <span className="ml-auto text-xs font-normal tabular-nums">+{formatMoney(l.fullPortionPrice)}</span>
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </li>
               )

@@ -9,7 +9,7 @@ export function ExtrasPicker({ line, onClose, onSave }) {
   const [counts, setCounts] = useState(() => Object.fromEntries(line.extras.map((e) => [e.id, e.quantity])))
   return (
     <FormDialog
-      title={`Extras for ${dishName(line.itemName, line.variantName)}`}
+      title={`Extras for ${dishName(line)}`}
       description={line.quantity > 1 ? `Added to each of the ${line.quantity} portions.` : 'Added to this dish.'}
       onClose={onClose}
     >

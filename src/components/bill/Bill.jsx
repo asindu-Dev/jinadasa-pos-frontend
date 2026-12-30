@@ -32,7 +32,7 @@ export function Bill({ order, settings, reprint }) {
       <ul className="grid gap-1.5">
         {order.lines.map((l) => (
           <li key={l.id}>
-            <p className="font-semibold">{dishName(l.itemName, l.variantName)}</p>
+            <p className="font-semibold">{dishName(l)}</p>
             <Row label={`${l.quantity} x ${formatAmount(l.unitPrice)}`} value={formatAmount(l.dishAmount)} className="pl-2" />
             {l.extras.map((e) => (
               <Row

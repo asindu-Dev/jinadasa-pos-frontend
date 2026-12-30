@@ -1,8 +1,11 @@
 /** Order calculations for display. Money is counted in cents, so sums are exact. The server has the final say. */
 const cents = (value) => Math.round(Number(value) * 100)
 
+/** unitPrice is for a normal portion. A full portion adds fullPortionPrice. */
 export const lineAmount = (line) =>
-  ((cents(line.unitPrice) + line.extras.reduce((sum, e) => sum + cents(e.price) * e.quantity, 0)) * line.quantity) / 100
+  ((cents(line.unitPrice) +
+    (line.fullPortion ? cents(line.fullPortionPrice) : 0) +
+    line.extras.reduce((sum, e) => sum + cents(e.price) * e.quantity, 0)) * line.quantity) / 100
 
 export function cartTotals({ lines, discount }) {
   const subtotal = lines.reduce((sum, l) => sum + cents(lineAmount(l)), 0)
@@ -32,8 +35,8 @@ export function cartReducer(cart, action) {
 function change(cart, action) {
   switch (action.type) {
     case 'add': {
-      const { item, variant } = action
-      const same = cart.lines.find((l) => l.variantId === variant.id && l.extras.length === 0)
+      const { item, variant, fullPortionPrice } = action
+      const same = cart.lines.find((l) => l.variantId === variant.id && l.extras.length === 0 && !l.fullPortion)
       if (same) return setLine(cart, same.key, { quantity: Math.min(same.quantity + 1, 999) })
       const line = {
         key: action.requestKey,
@@ -42,6 +45,9 @@ function change(cart, action) {
         variantName: variant.name,
         unitPrice: variant.price,
         quantity: 1,
+        canBeFull: item.fullPortion,
+        fullPortion: false,
+        fullPortionPrice,
         extras: [],
         availableExtras: item.extras.filter((e) => e.active),
       }
@@ -53,10 +59,12 @@ function change(cart, action) {
         : setLine(cart, action.key, { quantity: Math.min(action.quantity, 999) })
     case 'extras':
       return setLine(cart, action.key, { extras: action.extras })
+    case 'portion':
+      return setLine(cart, action.key, { fullPortion: action.fullPortion })
     case 'set':
       return { ...cart, ...action.values }
     case 'refresh':
-      return { ...cart, lines: cart.lines.flatMap((l) => refreshLine(l, action.items)) }
+      return { ...cart, lines: cart.lines.flatMap((l) => refreshLine(l, action)) }
     case 'clear':
       return emptyCart
     default:
@@ -69,8 +77,8 @@ const setLine = (cart, key, values) => ({
   lines: cart.lines.map((l) => (l.key === key ? { ...l, ...values } : l)),
 })
 
-/** Applies current prices, and removes dishes and extras that are no longer for sale. */
-function refreshLine(line, items) {
+/** Applies current prices, and removes dishes, extras and full portions that are no longer for sale. */
+function refreshLine(line, { items, fullPortionPrice }) {
   const item = forSale(items).find((i) => i.variants.some((v) => v.id === line.variantId))
   if (!item) return []
   const variant = item.variants.find((v) => v.id === line.variantId)
@@ -79,7 +87,19 @@ function refreshLine(line, items) {
     const current = availableExtras.find((x) => x.id === e.id)
     return current ? [{ ...e, name: current.name, price: current.price }] : []
   })
-  return [{ ...line, itemName: item.name, variantName: variant.name, unitPrice: variant.price, extras, availableExtras }]
+  return [
+    {
+      ...line,
+      itemName: item.name,
+      variantName: variant.name,
+      unitPrice: variant.price,
+      canBeFull: item.fullPortion,
+      fullPortion: line.fullPortion && item.fullPortion,
+      fullPortionPrice,
+      extras,
+      availableExtras,
+    },
+  ]
 }
 
 /** Active items in active categories, with only their active variants. */
@@ -94,8 +114,10 @@ export const requestLines = (lines) =>
   lines.map((l) => ({
     variantId: l.variantId,
     quantity: l.quantity,
+    fullPortion: l.fullPortion,
     extras: l.extras.map((e) => ({ extraId: e.id, quantityPerPortion: e.quantity })),
   }))
 
 /** "Regular" is the name of the only variant of an item without choices, so it is not worth showing. */
-export const dishName = (itemName, variantName) => (variantName === 'Regular' ? itemName : `${itemName} - ${variantName}`)
+export const dishName = ({ itemName, variantName, fullPortion }) =>
+  (variantName === 'Regular' ? itemName : `${itemName} - ${variantName}`) + (fullPortion ? ' (Full)' : '')
