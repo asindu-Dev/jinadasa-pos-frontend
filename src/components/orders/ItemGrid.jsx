@@ -3,9 +3,17 @@ import { useMemo, useState } from 'react'
 import { SearchBox } from '@/components/common/SearchBox'
 import { EmptyState } from '@/components/common/States'
 import { ItemPhoto } from '@/components/menu/ItemPhoto'
-import { forSale } from '@/lib/cart'
+import { forSale, isChosenInOrder, lowestPrice } from '@/lib/cart'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
+
+/** The buttons of a dish. A dish whose variant is chosen in the order has only one. */
+function choices(item) {
+  if (!isChosenInOrder(item)) return item.variants.map((v) => ({ key: v.id, name: v.name, price: formatMoney(v.price), variant: v }))
+  const price = lowestPrice(item.variants)
+  const same = item.variants.every((v) => v.price === price)
+  return [{ key: 'add', name: 'Add', price: (same ? '' : 'From ') + formatMoney(price) }]
+}
 
 /** Dishes with their variants. One tap on a variant adds it to the order. */
 export function ItemGrid({ items, onAdd }) {
@@ -54,15 +62,16 @@ export function ItemGrid({ items, onAdd }) {
             {item.imageVersion && <ItemPhoto item={item} className="-mx-3 -mt-3 mb-3" />}
             <h2 className="mb-2 px-1 text-base font-semibold">{item.name}</h2>
             <div className="grid gap-1.5">
-              {item.variants.map((v) => (
+              {choices(item).map(({ key, name, price, variant }) => (
                 <button
-                  key={v.id}
+                  key={key}
                   type="button"
-                  onClick={() => onAdd(item, v)}
+                  onClick={() => onAdd(item, variant)}
+                  aria-label={`${item.name}, ${name}, ${price}`}
                   className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-muted px-3 text-left font-medium transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-primary active:text-primary-foreground"
                 >
-                  <span>{v.name}</span>
-                  <span className="text-sm whitespace-nowrap tabular-nums opacity-80">{formatMoney(v.price)}</span>
+                  <span>{name}</span>
+                  <span className="text-sm whitespace-nowrap tabular-nums opacity-80">{price}</span>
                 </button>
               ))}
             </div>

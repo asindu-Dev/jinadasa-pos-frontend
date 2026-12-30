@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { cartReducer, cartTotals, dishName, emptyCart, needsApproval, requestLines } from './cart'
+import { cartReducer, cartTotals, dishName, emptyCart, needsApproval, requestLines, unchosenLines } from './cart'
 
 const egg = { id: 7, name: 'Extra egg', price: 100, active: true }
 const kottu = {
@@ -52,6 +52,40 @@ it('updates or removes full portions when the menu changes', () => {
   const refresh = (items) => cartReducer(cart, { type: 'refresh', items, fullPortionPrice: 250, requestKey: 'r' })
   expect(cartTotals(refresh([kottu])).total).toBe(2300)
   expect(cartTotals(refresh([{ ...kottu, fullPortion: false }])).total).toBe(1800)
+})
+
+const [cola, pepsi] = [
+  { id: 21, name: 'Cola', price: 160, active: true },
+  { id: 22, name: 'Pepsi', price: 170, active: true },
+]
+const drinks = { ...kottu, id: 2, name: 'Drinks', fullPortion: false, chooseInOrder: true, extras: [], variants: [cola, pepsi] }
+const addDrink = (cart, key) => cartReducer(cart, { type: 'add', item: drinks, requestKey: key })
+const choose = (cart, key, variant) => cartReducer(cart, { type: 'variant', key, variant, requestKey: `${key}-${variant.id}` })
+
+it('waits for the drink to be chosen on the line', () => {
+  let cart = addDrink(emptyCart, 'a')
+  expect(unchosenLines(cart.lines)).toHaveLength(1)
+  expect(dishName(cart.lines[0])).toBe('Drinks')
+  cart = choose(cart, 'a', pepsi)
+  expect(unchosenLines(cart.lines)).toEqual([])
+  expect(dishName(cart.lines[0])).toBe('Drinks - Pepsi')
+  expect(cartTotals(cart).total).toBe(170)
+  expect(requestLines(cart.lines)[0].variantId).toBe(22)
+})
+
+it('keeps different drinks apart and joins the same ones', () => {
+  const two = addDrink(choose(addDrink(emptyCart, 'a'), 'a', cola), 'b')
+  expect(choose(two, 'b', pepsi).lines.map((l) => l.variantName)).toEqual(['Cola', 'Pepsi'])
+  const joined = choose(two, 'b', cola)
+  expect(joined.lines).toHaveLength(1)
+  expect(joined.lines[0].quantity).toBe(2)
+})
+
+it('keeps a drink that is not chosen yet when the menu changes', () => {
+  const cart = addDrink(emptyCart, 'a')
+  const refresh = (item) => cartReducer(cart, { type: 'refresh', items: [item], requestKey: 'r' })
+  expect(refresh({ ...drinks, variants: [{ ...cola, price: 180 }, { ...pepsi, price: 180 }] }).lines[0]).toMatchObject({ variantId: null, unitPrice: 180 })
+  expect(refresh({ ...drinks, chooseInOrder: false }).lines).toEqual([])
 })
 
 it('rounds a percentage discount like the server', () => {
