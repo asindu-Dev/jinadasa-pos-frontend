@@ -4,26 +4,27 @@ import { toast } from 'sonner'
 import { deleteItemImage, saveItemImage } from '@/api/itemsApi'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { preparePhoto } from '@/lib/photo'
+import { openPhoto } from '@/lib/photo'
+import { CropDialog } from './CropDialog'
 import { ItemPhoto } from './ItemPhoto'
 
 /** Adds, changes or removes a dish photo. It is saved at once, separately from the rest of the form. */
 export function PhotoCard({ item }) {
   const input = useRef(null)
   const [imageVersion, setImageVersion] = useState(item.imageVersion)
-  const [saving, setSaving] = useState(false)
+  const [cropping, setCropping] = useState(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const run = async (action, message) => {
-    setSaving(true)
+  const run = async (action) => {
+    setBusy(true)
     setError('')
     try {
-      setImageVersion((await action()).imageVersion)
-      toast.success(message)
+      await action()
     } catch (e) {
       setError(e.message)
     } finally {
-      setSaving(false)
+      setBusy(false)
     }
   }
 
@@ -31,21 +32,28 @@ export function PhotoCard({ item }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">Photo</CardTitle>
-        <p className="text-sm text-muted-foreground">Shown on the order screen. The centre of the photo is used.</p>
+        <p className="text-sm text-muted-foreground">
+          Shown on the order screen. After choosing a photo, you can move, zoom and crop it.
+        </p>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-4">
-        <ItemPhoto item={{ id: item.id, imageVersion }} className="h-30 w-48 rounded-lg border" />
+        <ItemPhoto item={{ id: item.id, imageVersion }} className="w-64 rounded-lg border" />
         <div className="grid gap-2">
           <div className="flex gap-2">
-            <Button type="button" variant="outline" disabled={saving} onClick={() => input.current.click()}>
-              <ImagePlus /> {saving ? 'Saving...' : imageVersion ? 'Change photo' : 'Add photo'}
+            <Button type="button" variant="outline" disabled={busy} onClick={() => input.current.click()}>
+              <ImagePlus /> {imageVersion ? 'Change photo' : 'Add photo'}
             </Button>
             {imageVersion && (
               <Button
                 type="button"
                 variant="ghost"
-                disabled={saving}
-                onClick={() => run(() => deleteItemImage(item.id), 'Photo removed')}
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    setImageVersion((await deleteItemImage(item.id)).imageVersion)
+                    toast.success('Photo removed')
+                  })
+                }
               >
                 <Trash2 /> Remove
               </Button>
@@ -66,10 +74,21 @@ export function PhotoCard({ item }) {
           onChange={(e) => {
             const file = e.target.files[0]
             e.target.value = '' // so the same file can be chosen again
-            if (file) run(async () => saveItemImage(item.id, await preparePhoto(file)), 'Photo saved')
+            if (file) run(async () => setCropping(await openPhoto(file)))
           }}
         />
       </CardContent>
+      {cropping && (
+        <CropDialog
+          photo={cropping}
+          onClose={() => setCropping(null)}
+          onSave={async (photo) => {
+            setImageVersion((await saveItemImage(item.id, photo)).imageVersion)
+            setCropping(null)
+            toast.success('Photo saved')
+          }}
+        />
+      )}
     </Card>
   )
 }

@@ -74,7 +74,7 @@ export default function ItemsPage() {
                 header: 'Item',
                 cell: (i) => (
                   <span className="flex items-center gap-3 font-medium">
-                    <ItemPhoto item={i} className="h-10 w-14 rounded-md" />
+                    <ItemPhoto item={i} className="w-16 rounded-md" />
                     {i.name}
                   </span>
                 ),
