@@ -103,8 +103,34 @@
     }
 }
 
+/* The welcome page plays once: the bowl arrives, steam rises and the dishes come out of it. */
+.welcome-rise {
+  animation: welcome-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0s) both;
+}
+.welcome-bowl {
+  animation: welcome-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.welcome-steam {
+  stroke-dasharray: 1;
+  animation: welcome-steam 1.2s ease-out var(--delay, 0s) both;
+}
+.welcome-plate {
+  translate: -50% -50%;
+  animation: welcome-plate 0.9s cubic-bezier(0.25, 1.2, 0.4, 1) var(--delay, 0s) both;
+}
+@keyframes welcome-rise {
+  from { opacity: 0; transform: translateY(1.75rem); }
+}
+@keyframes welcome-steam {
+  from { opacity: 0; stroke-dashoffset: 1; }
+}
+@keyframes welcome-plate {
+  from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(0.3); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

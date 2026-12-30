@@ -15,7 +15,18 @@ export function Sidebar() {
 
   return (
     <aside className="sticky top-0 flex h-screen w-24 shrink-0 flex-col bg-sidebar p-2 text-sidebar-foreground print:hidden">
-      <img src="/favicon.svg" alt="Jinadasa Hotel" className="mx-auto my-2 size-11 rounded-xl ring-1 ring-sidebar-border" />
+      <Link
+        to="/welcome"
+        aria-label="About the hotel"
+        title="About the hotel"
+        aria-current={pathname === '/welcome' ? 'page' : undefined}
+        className={cn(
+          'mx-auto my-2 rounded-xl ring-1 ring-sidebar-border transition-[scale,box-shadow] outline-none hover:scale-105 hover:ring-2 hover:ring-sidebar-ring focus-visible:ring-3 focus-visible:ring-sidebar-ring',
+          pathname === '/welcome' && 'ring-2 ring-sidebar-primary',
+        )}
+      >
+        <img src="/favicon.svg" alt="" className="size-11 rounded-xl" />
+      </Link>
       <nav className="mt-1 grid gap-1 overflow-y-auto p-0.5" aria-label="Main">
         {navigation
           .filter((item) => isOwner || !item.ownerOnly)
