@@ -11,6 +11,7 @@ import { ActiveBadge, StatusBadge } from '@/components/common/StatusBadge'
 import { Page } from '@/components/layout/AppLayout'
 import { SectionTabs } from '@/components/layout/SectionTabs'
 import { CategoriesDialog } from '@/components/menu/CategoriesDialog'
+import { ItemPhoto } from '@/components/menu/ItemPhoto'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useApi } from '@/hooks/useApi'
@@ -69,7 +70,15 @@ export default function ItemsPage() {
               )
             }
             columns={[
-              { header: 'Item', cell: (i) => <span className="font-medium">{i.name}</span> },
+              {
+                header: 'Item',
+                cell: (i) => (
+                  <span className="flex items-center gap-3 font-medium">
+                    <ItemPhoto item={i} className="h-10 w-14 rounded-md" />
+                    {i.name}
+                  </span>
+                ),
+              },
               { header: 'Category', cell: (i) => i.category.name },
               { header: 'Variants', className: 'whitespace-normal', cell: (i) => i.variants.map((v) => v.name).join(', ') },
               { header: 'Price', numeric: true, cell: (i) => priceRange(i.variants) },

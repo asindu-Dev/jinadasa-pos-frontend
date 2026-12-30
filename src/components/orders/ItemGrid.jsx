@@ -2,6 +2,7 @@ import { UtensilsCrossed } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { SearchBox } from '@/components/common/SearchBox'
 import { EmptyState } from '@/components/common/States'
+import { ItemPhoto } from '@/components/menu/ItemPhoto'
 import { forSale } from '@/lib/cart'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -49,7 +50,8 @@ export function ItemGrid({ items, onAdd }) {
       )}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-start gap-3">
         {shown.map((item) => (
-          <li key={item.id} className="rounded-xl border bg-card p-3">
+          <li key={item.id} className="overflow-hidden rounded-xl border bg-card p-3">
+            {item.imageVersion && <ItemPhoto item={item} className="-mx-3 -mt-3 mb-3 h-24" />}
             <h2 className="mb-2 px-1 text-base font-semibold">{item.name}</h2>
             <div className="grid gap-1.5">
               {item.variants.map((v) => (
