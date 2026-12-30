@@ -39,12 +39,14 @@ it('does not let a cashier open owner pages', async () => {
 it('introduces the hotel to a cashier from the logo', async () => {
   saveToken('t')
   authApi.getCurrentUser.mockResolvedValue({ id: 2, username: 'nimal', role: 'CASHIER' })
-  settingsApi.getSettings.mockResolvedValue({ hotelName: 'Test Hotel', address: 'Kandy', phone: '', footerMessage: '' })
+  settingsApi.getSettings.mockResolvedValue({ hotelName: 'Test Hotel', address: 'Kandy', phone: '', footerMessage: '', openingHours: '8.00 - 12.00', foundedYear: 2000 })
   itemsApi.listItems.mockResolvedValue([])
   open('/settings')
   await userEvent.click(await screen.findByRole('link', { name: 'About the hotel' }))
   expect(await screen.findByRole('heading', { name: 'Test Hotel' })).toBeInTheDocument()
   expect(screen.getByText('Kandy')).toBeInTheDocument()
+  expect(screen.getByText('8.00 - 12.00')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Since 2000' })).toBeInTheDocument()
   // Empty details are left out, and only the owner can edit them.
   expect(screen.queryByText('Call us')).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Edit details' })).not.toBeInTheDocument()

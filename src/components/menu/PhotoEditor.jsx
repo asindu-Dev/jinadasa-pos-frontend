@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { CropDialog } from './CropDialog'
 import { ItemPhoto } from './ItemPhoto'
 
-/** Adds, changes or removes one photo. It is saved at once. kind is "items" or "variants", and name says what is in the photo. */
+/** Adds, changes or removes one photo. It is saved at once. kind is "items", "variants" or "settings", and name says what is in the photo. */
 export function PhotoEditor({ kind, item, name, className }) {
   const input = useRef(null)
   const [imageVersion, setImageVersion] = useState(item.imageVersion)

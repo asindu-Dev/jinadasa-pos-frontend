@@ -1,9 +1,10 @@
-import { ArrowDown, MapPin, Pencil, Phone, ShoppingBag, ShoppingCart } from 'lucide-react'
+import { ArrowDown, Clock, MapPin, Pencil, Phone, ShoppingBag, ShoppingCart } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { listItems } from '@/api/itemsApi'
 import { getSettings } from '@/api/settingsApi'
 import { AsyncContent } from '@/components/common/AsyncContent'
+import { ItemPhoto } from '@/components/menu/ItemPhoto'
 import { Button } from '@/components/ui/button'
 import { DishBowl, MAX_DISHES } from '@/components/welcome/DishBowl'
 import { useApi } from '@/hooks/useApi'
@@ -28,6 +29,7 @@ function Welcome({ hotel, dishes }) {
   const details = [
     { icon: MapPin, label: 'Find us', value: hotel.address },
     { icon: Phone, label: 'Call us', value: hotel.phone },
+    { icon: Clock, label: 'Opening hours', value: hotel.openingHours },
     { icon: ShoppingBag, label: 'How we serve', value: 'Dine-in and takeaway' },
   ].filter((d) => d.value)
 
@@ -91,6 +93,24 @@ function Welcome({ hotel, dishes }) {
           </div>
         </div>
       </section>
+
+      {(hotel.imageVersion || hotel.foundedYear) && (
+        <section className="bg-sidebar-primary text-sidebar-primary-foreground" aria-label="About us">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-8 py-14 md:auto-cols-fr md:grid-flow-col lg:px-12">
+            {hotel.imageVersion && (
+              <ItemPhoto kind="settings" item={hotel} className="w-full rounded-tl-[5rem] rounded-br-[5rem] shadow-xl shadow-black/20" />
+            )}
+            {hotel.foundedYear && (
+              <div>
+                <h2 className="text-6xl leading-none font-bold tracking-tight text-primary lg:text-7xl">Since {hotel.foundedYear}</h2>
+                <p className="mt-5 max-w-md text-xl leading-relaxed text-pretty">
+                  {hotel.hotelName} has been serving its customers since {hotel.foundedYear}. Sit down with us, or take your meal home.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {sections.length > 0 && (
         <section ref={menu} className="mx-auto max-w-6xl px-8 py-14 lg:px-12" aria-labelledby="menu-title">
