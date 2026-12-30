@@ -40,6 +40,17 @@ export default function SettingsPage() {
                   unit="%"
                   hint="Larger discounts need your password. Also applies to Rs. discounts."
                 />
+                <NumberField
+                  name="fullPortionPrice"
+                  label="Extra price for a full portion (Rs.)"
+                  hint="Added to the normal price of every dish that can be ordered as full."
+                />
+                <NumberField
+                  name="fullPortionRecipePercent"
+                  label="Ingredients used by a full portion"
+                  unit="%"
+                  hint="Compared with the normal recipe. 150% means half as much again. Used for stock and profit."
+                />
               </AppForm>
             </CardContent>
           </Card>

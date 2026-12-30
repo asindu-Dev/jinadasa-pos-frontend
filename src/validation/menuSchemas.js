@@ -14,6 +14,7 @@ export const itemSchema = yup.object({
     .transform((v, original) => (original === '' ? undefined : v))
     .required('Choose a category'),
   active,
+  fullPortion: active,
   variants: yup.array().of(yup.object({ name: text('a name', 60), price: positive('a price'), active })),
   extraIds: yup.array().of(yup.number()),
 })

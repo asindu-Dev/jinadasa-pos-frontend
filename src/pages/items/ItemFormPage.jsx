@@ -64,10 +64,11 @@ function ItemForm({ id }) {
                       name: item.name,
                       categoryId: String(item.category.id),
                       active: item.active,
+                      fullPortion: item.fullPortion,
                       variants: item.variants.map((v) => ({ id: v.id, name: v.name, price: String(v.price), active: v.active })),
                       extraIds,
                     }
-                  : { name: '', categoryId: '', active: true, variants: [{ ...newVariant, name: 'Regular' }], extraIds }
+                  : { name: '', categoryId: '', active: true, fullPortion: true, variants: [{ ...newVariant, name: 'Regular' }], extraIds }
               }
               schema={itemSchema}
               submitLabel="Save item"
@@ -96,9 +97,8 @@ function ItemForm({ id }) {
                           .map((c) => ({ value: c.id, label: c.name }))}
                         hint={categories.length ? undefined : 'Add a category on the menu page first.'}
                       />
-                      <div className="md:col-span-2">
-                        <SwitchField name="active" label="Show on the order screen" />
-                      </div>
+                      <SwitchField name="active" label="Show on the order screen" />
+                      <SwitchField name="fullPortion" label="Can be ordered as a full portion" />
                     </CardContent>
                   </Card>
 
@@ -108,7 +108,7 @@ function ItemForm({ id }) {
                     <CardHeader>
                       <CardTitle className="text-lg">Variants</CardTitle>
                       <p className="text-sm text-muted-foreground">
-                        Types and sizes with their own price, such as Chicken, Egg or “Chicken - Full”.
+                        Types with their own price, such as Chicken, Egg or Veg. Enter the price of a normal portion.
                       </p>
                     </CardHeader>
                     <CardContent>
