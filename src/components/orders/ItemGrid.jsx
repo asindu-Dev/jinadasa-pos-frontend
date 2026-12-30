@@ -51,7 +51,7 @@ export function ItemGrid({ items, onAdd }) {
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-start gap-3">
         {shown.map((item) => (
           <li key={item.id} className="overflow-hidden rounded-xl border bg-card p-3">
-            {item.imageVersion && <ItemPhoto item={item} className="-mx-3 -mt-3 mb-3 h-24" />}
+            {item.imageVersion && <ItemPhoto item={item} className="-mx-3 -mt-3 mb-3" />}
             <h2 className="mb-2 px-1 text-base font-semibold">{item.name}</h2>
             <div className="grid gap-1.5">
               {item.variants.map((v) => (
