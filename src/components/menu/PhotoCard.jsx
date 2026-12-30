@@ -1,94 +1,32 @@
-import { ImagePlus, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { toast } from 'sonner'
-import { deleteItemImage, saveItemImage } from '@/api/itemsApi'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { openPhoto } from '@/lib/photo'
-import { CropDialog } from './CropDialog'
-import { ItemPhoto } from './ItemPhoto'
+import { PhotoEditor } from './PhotoEditor'
 
-/** Adds, changes or removes a dish photo. It is saved at once, separately from the rest of the form. */
-export function PhotoCard({ item }) {
-  const input = useRef(null)
-  const [imageVersion, setImageVersion] = useState(item.imageVersion)
-  const [cropping, setCropping] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  const run = async (action) => {
-    setBusy(true)
-    setError('')
-    try {
-      await action()
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
+/** The photo of a dish, and of each variant when the variant is chosen in the order. Photos are saved separately from the form. */
+export function PhotoCard({ item, showVariants }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Photo</CardTitle>
+        <CardTitle className="text-lg">{showVariants ? 'Photos' : 'Photo'}</CardTitle>
         <p className="text-sm text-muted-foreground">
           Shown on the order screen. After choosing a photo, you can move, zoom and crop it.
         </p>
       </CardHeader>
-      <CardContent className="flex flex-wrap items-center gap-4">
-        <ItemPhoto item={{ id: item.id, imageVersion }} className="w-64 rounded-lg border" />
-        <div className="grid gap-2">
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" disabled={busy} onClick={() => input.current.click()}>
-              <ImagePlus /> {imageVersion ? 'Change photo' : 'Add photo'}
-            </Button>
-            {imageVersion && (
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    setImageVersion((await deleteItemImage(item.id)).imageVersion)
-                    toast.success('Photo removed')
-                  })
-                }
-              >
-                <Trash2 /> Remove
-              </Button>
-            )}
-          </div>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-        </div>
-        <input
-          ref={input}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          aria-label="Photo file"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files[0]
-            e.target.value = '' // so the same file can be chosen again
-            if (file) run(async () => setCropping(await openPhoto(file)))
-          }}
-        />
+      <CardContent className="grid gap-6">
+        <PhotoEditor kind="items" item={item} name={item.name} />
+        {showVariants && (
+          <section className="grid gap-4 border-t pt-4" aria-label="Variant photos">
+            <p className="text-sm text-muted-foreground">These appear in the order after the variant is chosen.</p>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {item.variants.map((v) => (
+                <li key={v.id} className="grid gap-2">
+                  <h3 className="font-medium">{v.name}</h3>
+                  <PhotoEditor kind="variants" item={v} name={v.name} className="w-40" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </CardContent>
-      {cropping && (
-        <CropDialog
-          photo={cropping}
-          onClose={() => setCropping(null)}
-          onSave={async (photo) => {
-            setImageVersion((await saveItemImage(item.id, photo)).imageVersion)
-            setCropping(null)
-            toast.success('Photo saved')
-          }}
-        />
-      )}
     </Card>
   )
 }
